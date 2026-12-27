@@ -1,0 +1,27 @@
+<!-- Wazuh custom detection rules — Lokesh Pondara SOC Lab
+     Examples based on Windows authentication monitoring practice -->
+<group name="windows,authentication,">
+  <!-- Repeated failed logins (brute-force indicator) -->
+  <rule id="100100" level="10" frequency="8" timeframe="120">
+    <if_matched_sid>60122</if_matched_sid>
+    <same_source_ip />
+    <description>Multiple Windows failed logins from same source IP - possible brute force</description>
+    <mitre><id>T1110</id></mitre>
+    <group>authentication_failures,brute_force,</group>
+  </rule>
+
+  <!-- Successful logon after failures -->
+  <rule id="100101" level="12">
+    <if_sid>60106</if_sid>
+    <description>Successful Windows logon - correlate with prior failed logins</description>
+    <mitre><id>T1078</id></mitre>
+    <group>authentication_success,</group>
+  </rule>
+
+  <!-- Account lockout -->
+  <rule id="100102" level="8">
+    <field name="win.system.eventID">^4740$</field>
+    <description>Windows account locked out</description>
+    <group>account_lockout,</group>
+  </rule>
+</group>
